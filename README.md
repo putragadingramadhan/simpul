@@ -32,7 +32,7 @@ Oleh karena itu saya memilike ide membuat web berbasis PHP untuk mengelola opera
    misal :\
    254110601125@mhs.uinsaizu.ac.id (user)\
    244110601112@mhs.uinsaizu.ac.id (admin)\
-   244110601007@mhs.uinsaizu.ac.id (superadmin)\
+   244110601007@mhs.uinsaizu.ac.id (superadmin)
 3. Sandi default '12345678' (dapat diganti di dashbord)
 4. Akan di arahkan sesuai **Role**\
    _user_ hanya bisa melihat (anggota, sekre umum, bendahar umum),\
@@ -46,6 +46,6 @@ Oleh karena itu saya memilike ide membuat web berbasis PHP untuk mengelola opera
    _Departemen_ = id_dept (int 11) PK, nama_dept(VARCHAR 100)\
    _anggota_ = nim (VARCHAR 25) PK, nama_anggota(VARCHAR 200), jabatan (enum) id_dept (FK)\
    _ser_ = id_user (int 11)PK, nim (VARCHAR 25) FK, id_dept(int 11) FK, alamat_email(VARCHAR 120), pass (VARCHAR 255), role(enum)\
-   _inventaris_ = id*barang (int 11), id_dept(int 11), nama_barang (VARCHAR 150), jumlah(int 11), satuan VARCHAR(30), kondisi (enum), keterangan (text)\
+   _inventaris_ = id_barang (int 11), id_dept(int 11), nama_barang (VARCHAR 150), jumlah(int 11), satuan VARCHAR(30), kondisi (enum), keterangan (text)\
    *kunci* = id_riwayat (int 11) PK, nim (VARCHAR 25) FK, waktu_ambil(datetime), waktu_kembali(datetime), status(enum)
-   *adwal_piket\* = id_jadwal (int 11) PK, id_dept(int 11) FK, nim(VARCHAR 25) FK, tanggal_piket (date), keterangan (text), kometar_admin(text)
+   *adwal_piket* = id_jadwal (int 11) PK, id_dept(int 11) FK, nim(VARCHAR 25) FK, tanggal_piket (date), keterangan (text), kometar_admin(text)
