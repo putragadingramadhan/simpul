@@ -124,6 +124,7 @@ if($_POST['clogin']){
 										<div class="mb-3">
 											<label class="form-label fw-semibold">Password</label>
 											<input name = "tpass"class="form-control form-control-lg" type="password" name="password" placeholder="Masukkan password" />
+											<span class=" mb-0 small text-muted">Password anda telah <strong>terenkripsi</strong></span>
 										</div>
 										<div class="d-grid gap-2 mt-3">
 											<input type="submit"  class="btn btn-lg btn-primary" name="clogin" value="Masuk ke sistem">

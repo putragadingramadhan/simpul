@@ -27,7 +27,7 @@ Oleh karena itu saya memilike ide membuat web berbasis PHP untuk mengelola opera
 
 ## Cara menjalankan WEB SIMPUL
 
-1. akses domain SIMPUL_HMPS.com
+1. akses domain "manajemensekrehmpsinf.web.id"
 2. Login dengan akun mahasiswa (nim@mhs.uinsaizu.ac.id)
    misal :
    254110601125@mhs.uinsaizu.ac.id (user)
