@@ -79,7 +79,7 @@ if($_POST['clogin']){
 
 <body>
   <header>
-	<nav class="navbar navbar-expand-sm bg-light navbar-light py-1">
+	<nav class="navbar navbar-expand-sm bg-light navbar-light py-1 fixed-top">
 		<div class="container-fluid">
 			<a class="d-flex align-items-center gap-2 text-decoration-none text-dark" href="index.php">
 				<img src="./assets/img/icon-simpul/simpul_icon.png" alt="logo-simpul" height="24">
