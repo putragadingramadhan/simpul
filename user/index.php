@@ -2,7 +2,7 @@
 // tangkap login
 session_start();
 if (!isset($_SESSION['user'])) {
-  header("location: ../");
+  header("location: ../pages-404.php");
   exit;
 }
   require_once "../config.php";
@@ -161,8 +161,8 @@ $halamanAktif = $_GET['page'] ?? 'beranda';
 
             <li class="sidebar-header">Akun</li>
 
-            <li class="sidebar-item" style="background-color : #1e1b4b;">
-              <a class="sidebar-link" href="pages-sign-in.html"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+            <li class="sidebar-item <?= ($halamanAktif == 'ganti_sandi')?'active' : ''?>" >
+              <a class="sidebar-link" href="./?page=ganti_sandi"style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="settings"style="color: #ffffff;"></i>
                 <span class="align-middle">Ganti sandi</span>
               </a>

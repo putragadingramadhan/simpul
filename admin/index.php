@@ -1,11 +1,50 @@
 <?php
 // tangkap login
 session_start();
-if(!isset($_SESSION['admin'])){
-  header("location:../");
+if (!isset($_SESSION['admin'])) {
+  header("location: ../pages-404.php");
+  exit;
 }
-require_once "../config.php";
-$db=new Database();
+  require_once "../config.php";
+  $db=new Database();
+
+  $email = $_SESSION['email'] ?? '';
+  $profilAkun = [
+  'nama_anggota' => 'Pengguna',
+  'role'         => $_SESSION['role'] ?? 'admin',
+  'nim'          => '-',
+];
+
+if ($email !== '') {
+  $safeEmail = addslashes($email);
+  $rows = $db->sql("
+    SELECT u.nim, u.role, a.nama_anggota
+    FROM user u
+    LEFT JOIN anggota a ON u.nim = a.nim
+    WHERE u.alamat_email = '{$safeEmail}'
+    LIMIT 1
+  ");
+
+  if (!empty($rows)) {
+    $row = $rows[0];
+    $profilAkun['nama_anggota'] = !empty($row['nama_anggota']) ? $row['nama_anggota'] : $email;
+    $profilAkun['role']         = $row['role'] ?? 'admin';
+    $profilAkun['nim']          = $row['nim'] ?? '-';
+  }
+}
+// echo "<pre style='background:#fff;color:#000;padding:8px;position:relative;z-index:9999'>";
+// var_dump($_SESSION);
+// var_dump($email);
+// var_dump($rows ?? 'query tidak dijalankan');
+// echo "</pre>";
+
+$namaTampil = htmlspecialchars($profilAkun['nama_anggota']);
+$roleTampil = htmlspecialchars(ucfirst($profilAkun['role']));
+$nimTampil  = htmlspecialchars($profilAkun['nim']);
+$inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'], 0, 1)));
+
+// buat pindah"
+$halamanAktif = $_GET['page'] ?? 'beranda';
 ?>
 <!doctype html>
 <html lang="en">
@@ -26,10 +65,10 @@ $db=new Database();
     />
 
     <link rel="shortcut icon" href="../assets/img/simpul_icon.png" />
-
+    <link rel="icon" href="../assets/img/icon-simpul/simpul_icon.png"/>
     <link rel="canonical" href="https://demo-mit.adminkit.io/" />
 
-    <title>Analytics Dashboard | AdminKit Demo</title>
+    <title>Dashboard Admin | SIMPUL</title>
 
     <!-- Color mode before the first paint (src/js/head.js). Vite leaves vite-ignore tags as they are; vite.config.js builds the file. -->
     <script src="../assets/js/head.js"></script>
@@ -59,167 +98,86 @@ $db=new Database();
         class="sidebar js-sidebar offcanvas-lg offcanvas-start"
         tabindex="-1"
         aria-label="Sidebar"
+        style="background-color : #1e1b4b;"
       >
-        <div class="sidebar-content js-simplebar">
+        <div class="sidebar-content js-simplebar"
+        style="background-color : #1e1b4b;">
           <a class="sidebar-brand" >
-            <img src="../assets/img/role/simpul-admin.png" alt="simpul-icon" height="38">
-            <!-- <span class="align-middle">Admin SIMPUL</span> -->
+            <img src="../assets/img/icon-simpul/simpul-icon-white.png" alt="simpul-icon" height="38">
+            <span class="align-middle">SIMPUL</span>
           </a>
 
-          <ul class="sidebar-nav">
-            <li class="sidebar-header">MENU UTAMA</li>
+          
+          <ul class="sidebar-nav" style="background-color : #1e1b4b !important;">
+            <!-- nama berdasarkan email -->
+             <li class="sidebar-item py-2 px-3" style="background-color : #1e1b4b;">
+                <a class="d-flex align-center text-decoration-none gap-2" href="#">
+                  <div
+                  class="d-flex align-items-center justify-content-center rounded-3 fw-bold text-white flex-shrink-0"
+                  style="width : 38px; height:38px;background:linear-gradient(135deg,#4f46ed,#06b6d4); font-size:1rem;">
+                <?= $inisial?>
+                </div>
+                <div class="overflow-hidden">
+                  <div class="text-white fw-semibold text-truncate" style="font-size:0.85rem; line-height:1.25">
+                    <?= $namaTampil ?>
+                  </div>
+                  <div class="text-light opacity-75 text-truncate" style="font-size: 0.75rem; line-height: 1.25;">
+                    <?= $roleTampil ?> (<?= $nimTampil ?>)
+                  </div>
+</div>
+                </a>
+              </li>
+            <li class="sidebar-header">Utama</li>
 
-            <li class="sidebar-item active">
-              <a class="sidebar-link" href="index.html">
-                <i class="align-middle" data-lucide="sliders-vertical"></i>
-                <span class="align-middle">Analytics</span>
+            <li class="sidebar-item <?= ($halamanAktif == 'beranda')?'active' : ''?> ">
+              <a class="sidebar-link" href="./?page=beranda" style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="house" style="color: #ffffff;"></i>
+                <span class="align-middle">Dashboard</span>
               </a>
             </li>
 
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-profile.html">
-                <i class="align-middle" data-lucide="user"></i>
-                <span class="align-middle">Profile</span>
+            <li class="sidebar-header">Manajemen dan Riwayat</li>
+
+            <li class="sidebar-item <?= ($halamanAktif == 'inventaris')?'active' : ''?> ">
+              <a class="sidebar-link" href="./?page=inventaris"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="list" style="color: #ffffff;"></i>
+                <span class="align-middle">Inventaris</span>
               </a>
             </li>
 
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-invoice.html">
-                <i class="align-middle" data-lucide="credit-card"></i>
-                <span class="align-middle">Invoice</span>
+            <li class="sidebar-item <?= ($halamanAktif == 'kunci')?'active' : ''?> " >
+              <a class="sidebar-link" href="./?page=kunci"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="credit-card" style="color: #ffffff;"></i>
+                <span class="align-middle">Kunci Sekre</span>
               </a>
             </li>
 
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-sign-in.html">
-                <i class="align-middle" data-lucide="log-in"></i>
-                <span class="align-middle">Sign In</span>
+            <li class="sidebar-item <?= ($halamanAktif == 'piket')?'active' : ''?> " >
+              <a class="sidebar-link" href="./?page=piket"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="calendar"style="color: #ffffff;"></i>
+                <span class="align-middle">Jadwal Piket</span>
               </a>
             </li>
 
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-sign-up.html">
-                <i class="align-middle" data-lucide="user-plus"></i>
-                <span class="align-middle">Sign Up</span>
+            <li class="sidebar-header">Akun</li>
+
+            <li class="sidebar-item <?= ($halamanAktif == 'ganti_sandi')?'active' : ''?>" >
+              <a class="sidebar-link" href="./?page=ganti_sandi"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="settings"style="color: #ffffff;"></i>
+                <span class="align-middle">Ganti sandi</span>
               </a>
             </li>
+            
 
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-404.html">
-                <i class="align-middle" data-lucide="search-x"></i>
-                <span class="align-middle">404 Page</span>
+            <li class="sidebar-header">Logout</li>
+            <li class="sidebar-item" style="background-color : #1e1b4b;">
+              <a class="sidebar-link" href="../logout.php"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+                <i class="align-middle" data-lucide="log-out" style="color: #ffffff;"></i>
+                <span class="align-middle">Keluar</span>
               </a>
             </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-500.html">
-                <i class="align-middle" data-lucide="server-crash"></i>
-                <span class="align-middle">500 Page</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-pricing.html">
-                <i class="align-middle" data-lucide="tag"></i>
-                <span class="align-middle">Pricing</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="pages-blank.html">
-                <i class="align-middle" data-lucide="book"></i>
-                <span class="align-middle">Blank</span>
-              </a>
-            </li>
-
-            <li class="sidebar-header">Tools & Components</li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-alerts.html">
-                <i class="align-middle" data-lucide="bell"></i>
-                <span class="align-middle">Alerts</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-buttons.html">
-                <i class="align-middle" data-lucide="square"></i>
-                <span class="align-middle">Buttons</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-forms.html">
-                <i class="align-middle" data-lucide="square-check-big"></i>
-                <span class="align-middle">Forms</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-cards.html">
-                <i class="align-middle" data-lucide="layout-grid"></i>
-                <span class="align-middle">Cards</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-modals.html">
-                <i class="align-middle" data-lucide="app-window"></i>
-                <span class="align-middle">Modals</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="ui-typography.html">
-                <i class="align-middle" data-lucide="text-align-start"></i>
-                <span class="align-middle">Typography</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="icons-lucide.html">
-                <i class="align-middle" data-lucide="coffee"></i>
-                <span class="align-middle">Icons</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="tables-bootstrap.html">
-                <i class="align-middle" data-lucide="list"></i>
-                <span class="align-middle">Tables</span>
-              </a>
-            </li>
-
-            <li class="sidebar-header">Plugins & Addons</li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="charts-chartjs.html">
-                <i class="align-middle" data-lucide="chart-no-axes-column"></i>
-                <span class="align-middle">Charts</span>
-              </a>
-            </li>
-
-            <li class="sidebar-item">
-              <a class="sidebar-link" href="maps-google.html">
-                <i class="align-middle" data-lucide="map"></i>
-                <span class="align-middle">Maps</span>
-              </a>
-            </li>
-          </ul>
-
-          <div class="sidebar-cta">
-            <div class="sidebar-cta-content">
-              <strong class="d-inline-block mb-2">Upgrade to Pro</strong>
-              <div class="mb-3 text-sm">
-                AdminKit PRO, the premium version, has more components.
-              </div>
-              <div class="d-grid">
-                <a href="upgrade-to-pro.html" class="btn btn-primary"
-                  >Upgrade to Pro</a
-                >
-              </div>
-            </div>
-          </div>
+            
+          </ul> <!-- end list menu --->
         </div>
       </nav>
 
@@ -240,215 +198,11 @@ $db=new Database();
 
           <div class="navbar-collapse collapse">
             <ul class="navbar-nav navbar-align">
-              <li class="nav-item dropdown">
-                <a
-                  class="nav-icon dropdown-toggle"
-                  href="#"
-                  id="alertsDropdown"
-                  role="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                >
-                  <div class="position-relative">
-                    <span class="visually-hidden">Notifications</span>
-                    <i class="align-middle" data-lucide="bell"></i>
-                    <span class="indicator">4</span>
-                  </div>
-                </a>
-                <div
-                  class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
-                  aria-labelledby="alertsDropdown"
-                >
-                  <div class="dropdown-menu-header">4 New Notifications</div>
-                  <div class="list-group">
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <i class="text-danger" data-lucide="circle-alert"></i>
-                        </div>
-                        <div class="col-10">
-                          <div class="text-dark">Update completed</div>
-                          <div class="text-body-secondary small mt-1">
-                            Restart server 12 to complete the update.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            30m ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <i class="text-warning" data-lucide="bell"></i>
-                        </div>
-                        <div class="col-10">
-                          <div class="text-dark">Lorem ipsum</div>
-                          <div class="text-body-secondary small mt-1">
-                            Aliquam ex eros, imperdiet vulputate hendrerit et.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            2h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <i class="text-primary" data-lucide="house"></i>
-                        </div>
-                        <div class="col-10">
-                          <div class="text-dark">Login from 192.186.1.8</div>
-                          <div class="text-body-secondary small mt-1">
-                            5h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <i class="text-success" data-lucide="user-plus"></i>
-                        </div>
-                        <div class="col-10">
-                          <div class="text-dark">New connection</div>
-                          <div class="text-body-secondary small mt-1">
-                            Christina accepted your request.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            14h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="dropdown-menu-footer">
-                    <a href="#" class="text-body-secondary"
-                      >Show all notifications</a
-                    >
-                  </div>
-                </div>
-              </li>
-              <li class="nav-item dropdown">
-                <a
-                  class="nav-icon dropdown-toggle"
-                  href="#"
-                  id="messagesDropdown"
-                  role="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  aria-label="Messages"
-                >
-                  <div class="position-relative">
-                    <i class="align-middle" data-lucide="message-square"></i>
-                  </div>
-                </a>
-                <div
-                  class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
-                  aria-labelledby="messagesDropdown"
-                >
-                  <div class="dropdown-menu-header">
-                    <div class="position-relative">4 New Messages</div>
-                  </div>
-                  <div class="list-group">
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <img
-                            src="./img/avatars/avatar-5.jpg"
-                            class="avatar img-fluid rounded-circle"
-                            alt="Vanessa Tucker"
-                            width="40"
-                            height="40"
-                          />
-                        </div>
-                        <div class="col-10 ps-2">
-                          <div class="text-dark">Vanessa Tucker</div>
-                          <div class="text-body-secondary small mt-1">
-                            Nam pretium turpis et arcu. Duis arcu tortor.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            15m ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <img
-                            src="./img/avatars/avatar-2.jpg"
-                            class="avatar img-fluid rounded-circle"
-                            alt="William Harris"
-                            width="40"
-                            height="40"
-                          />
-                        </div>
-                        <div class="col-10 ps-2">
-                          <div class="text-dark">William Harris</div>
-                          <div class="text-body-secondary small mt-1">
-                            Curabitur ligula sapien euismod vitae.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            2h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <img
-                            src="./img/avatars/avatar-4.jpg"
-                            class="avatar img-fluid rounded-circle"
-                            alt="Christina Mason"
-                            width="40"
-                            height="40"
-                          />
-                        </div>
-                        <div class="col-10 ps-2">
-                          <div class="text-dark">Christina Mason</div>
-                          <div class="text-body-secondary small mt-1">
-                            Pellentesque auctor neque nec urna.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            4h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                    <a href="#" class="list-group-item">
-                      <div class="row g-0 align-items-center">
-                        <div class="col-2">
-                          <img
-                            src="./img/avatars/avatar-3.jpg"
-                            class="avatar img-fluid rounded-circle"
-                            alt="Sharon Lessman"
-                            width="40"
-                            height="40"
-                          />
-                        </div>
-                        <div class="col-10 ps-2">
-                          <div class="text-dark">Sharon Lessman</div>
-                          <div class="text-body-secondary small mt-1">
-                            Aenean tellus metus, bibendum sed, posuere ac,
-                            mattis non.
-                          </div>
-                          <div class="text-body-secondary small mt-1">
-                            5h ago
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="dropdown-menu-footer">
-                    <a href="#" class="text-body-secondary"
-                      >Show all messages</a
-                    >
-                  </div>
-                </div>
-              </li>
+              <!-- notofikasi -->
+              
+              <!-- end fitur notifikasi -->
+              
+              <!-- fitur ubah cahaya -->
               <li class="nav-item dropdown">
                 <a
                   class="nav-icon dropdown-toggle"
@@ -507,6 +261,7 @@ $db=new Database();
                   </li>
                 </ul>
               </li>
+              <!-- akhir fitur ubah cahaya -->
               <li class="nav-item dropdown">
                 <a
                   class="nav-icon dropdown-toggle d-inline-block d-sm-none"
@@ -520,22 +275,22 @@ $db=new Database();
                 </a>
 
                 <a
-                  class="nav-link dropdown-toggle d-none d-sm-inline-block"
-                  href="#"
-                  role="button"
-                  data-bs-toggle="dropdown"
+                  class="nav-link d-none d-sm-inline-block"
                   aria-expanded="false"
                 >
-                  <img
+                  <!-- <img
                     src="./img/avatars/avatar.jpg"
                     class="avatar img-fluid rounded me-1"
                     alt="Charles Hall"
                     width="40"
                     height="40"
-                  />
-                  <span class="text-dark">Charles Hall</span>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
+                  > -->
+                  
+                  
+                  <span class="text-dark"><?= htmlspecialchars($email)?></span>
+                
+                </a> 
+                <!-- <div class="dropdown-menu dropdown-menu-end">
                   <a class="dropdown-item" href="pages-profile.html"
                     ><i class="align-middle me-1" data-lucide="user"></i>
                     Profile</a
@@ -558,311 +313,14 @@ $db=new Database();
                   >
                   <div class="dropdown-divider"></div>
                   <a class="dropdown-item" href="#">Log out</a>
-                </div>
+                </div> -->
               </li>
             </ul>
           </div>
         </nav>
-
-        <main class="content reveal-cards">
-          <div class="container-fluid p-0">
-            <h1 class="h3 mb-3"><strong>Analytics</strong> Dashboard</h1>
-
-            <div class="row">
-              <div class="col-xl-6 col-xxl-5 d-flex">
-                <div class="w-100">
-                  <div class="row">
-                    <div class="col-sm-6">
-                      <div class="card">
-                        <div class="card-body">
-                          <div class="row">
-                            <div class="col mt-0">
-                              <h2 class="card-title">Visitors</h2>
-                            </div>
-
-                            <div class="col-auto">
-                              <div class="stat text-primary">
-                                <i class="align-middle" data-lucide="users"></i>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="h1 mt-1 mb-3" data-count-up>48,920</div>
-                          <div class="mb-0">
-                            <span class="text-success">5.25%</span>
-                            <span class="text-body-secondary"
-                              >Since last week</span
-                            >
-                          </div>
-                        </div>
-                      </div>
-                      <div class="card">
-                        <div class="card-body">
-                          <div class="row">
-                            <div class="col mt-0">
-                              <h2 class="card-title">Page views</h2>
-                            </div>
-
-                            <div class="col-auto">
-                              <div class="stat text-primary">
-                                <i class="align-middle" data-lucide="eye"></i>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="h1 mt-1 mb-3" data-count-up>152,384</div>
-                          <div class="mb-0">
-                            <span class="text-success">6.65%</span>
-                            <span class="text-body-secondary"
-                              >Since last week</span
-                            >
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-sm-6">
-                      <div class="card">
-                        <div class="card-body">
-                          <div class="row">
-                            <div class="col mt-0">
-                              <h2 class="card-title">Bounce rate</h2>
-                            </div>
-
-                            <div class="col-auto">
-                              <div class="stat text-primary">
-                                <i
-                                  class="align-middle"
-                                  data-lucide="log-out"
-                                ></i>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="h1 mt-1 mb-3" data-count-up>41.2%</div>
-                          <div class="mb-0">
-                            <span class="text-success">-2.25%</span>
-                            <span class="text-body-secondary"
-                              >Since last week</span
-                            >
-                          </div>
-                        </div>
-                      </div>
-                      <div class="card">
-                        <div class="card-body">
-                          <div class="row">
-                            <div class="col mt-0">
-                              <h2 class="card-title">Avg. session</h2>
-                            </div>
-
-                            <div class="col-auto">
-                              <div class="stat text-primary">
-                                <i class="align-middle" data-lucide="timer"></i>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="h1 mt-1 mb-3" data-count-up>3.7 min</div>
-                          <div class="mb-0">
-                            <span class="text-danger">-3.65%</span>
-                            <span class="text-body-secondary"
-                              >Since last week</span
-                            >
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-xl-6 col-xxl-7">
-                <div class="card flex-fill w-100">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Monthly Visitors</h2>
-                  </div>
-                  <div class="card-body py-3" aria-busy="true">
-                    <div class="chart chart-sm">
-                      <div class="skeleton placeholder-glow" aria-hidden="true">
-                        <span class="placeholder"></span>
-                      </div>
-                      <canvas id="chartjs-dashboard-line"></canvas>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="col-12 col-md-6 col-xxl-3 d-flex order-2 order-xxl-3">
-                <div class="card flex-fill w-100">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Browser Usage</h2>
-                  </div>
-                  <div class="card-body d-flex" aria-busy="true">
-                    <div class="align-self-center w-100">
-                      <div class="py-3">
-                        <div class="chart chart-xs">
-                          <div
-                            class="skeleton placeholder-glow"
-                            aria-hidden="true"
-                          >
-                            <span class="placeholder"></span>
-                          </div>
-                          <canvas id="chartjs-dashboard-pie"></canvas>
-                        </div>
-                      </div>
-
-                      <table class="table mb-0">
-                        <tbody>
-                          <tr>
-                            <td>Chrome</td>
-                            <td class="text-end">4306</td>
-                          </tr>
-                          <tr>
-                            <td>Firefox</td>
-                            <td class="text-end">3801</td>
-                          </tr>
-                          <tr>
-                            <td>Edge</td>
-                            <td class="text-end">1689</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="col-12 col-md-12 col-xxl-6 d-flex order-3 order-xxl-2"
-              >
-                <div class="card flex-fill w-100">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Real-Time Visitors</h2>
-                  </div>
-                  <div class="card-body px-4" aria-busy="true">
-                    <div class="position-relative" style="height: 350px">
-                      <div class="skeleton placeholder-glow" aria-hidden="true">
-                        <span class="placeholder"></span>
-                      </div>
-                      <div id="world_map" class="h-100"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-md-6 col-xxl-3 d-flex order-1 order-xxl-1">
-                <div class="card flex-fill">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Calendar</h2>
-                  </div>
-                  <div class="card-body d-flex">
-                    <div class="align-self-center w-100">
-                      <div id="datetimepicker-dashboard"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="col-12 col-lg-8 col-xxl-9 d-flex">
-                <div class="card flex-fill">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Top Pages</h2>
-                  </div>
-                  <table class="table table-hover my-0">
-                    <thead>
-                      <tr>
-                        <th>Page</th>
-                        <th class="text-end">Views</th>
-                        <th class="text-end d-none d-xl-table-cell">
-                          Visitors
-                        </th>
-                        <th class="text-end d-none d-xl-table-cell">
-                          Avg. time
-                        </th>
-                        <th class="text-end d-none d-md-table-cell">
-                          Bounce rate
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td class="text-break">/</td>
-                        <td class="text-end">38,420</td>
-                        <td class="text-end d-none d-xl-table-cell">24,310</td>
-                        <td class="text-end d-none d-xl-table-cell">1:52</td>
-                        <td class="text-end d-none d-md-table-cell">38%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/pricing</td>
-                        <td class="text-end">21,980</td>
-                        <td class="text-end d-none d-xl-table-cell">15,240</td>
-                        <td class="text-end d-none d-xl-table-cell">2:41</td>
-                        <td class="text-end d-none d-md-table-cell">29%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/docs/getting-started</td>
-                        <td class="text-end">17,560</td>
-                        <td class="text-end d-none d-xl-table-cell">9,870</td>
-                        <td class="text-end d-none d-xl-table-cell">4:18</td>
-                        <td class="text-end d-none d-md-table-cell">22%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">
-                          /blog/dark-mode-with-bootstrap-5
-                        </td>
-                        <td class="text-end">12,730</td>
-                        <td class="text-end d-none d-xl-table-cell">10,950</td>
-                        <td class="text-end d-none d-xl-table-cell">3:36</td>
-                        <td class="text-end d-none d-md-table-cell">61%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/features</td>
-                        <td class="text-end">9,840</td>
-                        <td class="text-end d-none d-xl-table-cell">7,120</td>
-                        <td class="text-end d-none d-xl-table-cell">1:47</td>
-                        <td class="text-end d-none d-md-table-cell">44%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/docs/components</td>
-                        <td class="text-end">8,310</td>
-                        <td class="text-end d-none d-xl-table-cell">5,460</td>
-                        <td class="text-end d-none d-xl-table-cell">3:05</td>
-                        <td class="text-end d-none d-md-table-cell">27%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/blog</td>
-                        <td class="text-end">6,920</td>
-                        <td class="text-end d-none d-xl-table-cell">5,830</td>
-                        <td class="text-end d-none d-xl-table-cell">1:24</td>
-                        <td class="text-end d-none d-md-table-cell">52%</td>
-                      </tr>
-                      <tr>
-                        <td class="text-break">/contact</td>
-                        <td class="text-end">4,150</td>
-                        <td class="text-end d-none d-xl-table-cell">3,690</td>
-                        <td class="text-end d-none d-xl-table-cell">0:58</td>
-                        <td class="text-end d-none d-md-table-cell">47%</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="col-12 col-lg-4 col-xxl-3 d-flex">
-                <div class="card flex-fill w-100">
-                  <div class="card-header">
-                    <h2 class="card-title mb-0">Traffic Sources</h2>
-                  </div>
-                  <div class="card-body d-flex w-100" aria-busy="true">
-                    <div class="align-self-center chart chart-lg">
-                      <div class="skeleton placeholder-glow" aria-hidden="true">
-                        <span class="placeholder"></span>
-                      </div>
-                      <canvas id="chartjs-dashboard-bar"></canvas>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-
+      <?php
+        require_once 'route.php';
+        ?>
         <footer class="footer reveal">
           <div class="container-fluid">
             <div class="row text-body-secondary">
@@ -872,54 +330,19 @@ $db=new Database();
                     class="text-body-secondary"
                     href="https://adminkit.io/"
                     target="_blank"
-                    ><strong>AdminKit</strong></a
+                    ><strong>SIMPUL</strong></a
                   >
                   -
                   <a
                     class="text-body-secondary"
                     href="https://adminkit.io/"
                     target="_blank"
-                    ><strong>Bootstrap Admin Template</strong></a
+                    ><strong>Sistem Penglolaan Sekretariat HMPS Informatika</strong></a
                   >
                   &copy; 2026
                 </p>
               </div>
-              <div class="col-6 text-end">
-                <ul class="list-inline">
-                  <li class="list-inline-item">
-                    <a
-                      class="text-body-secondary"
-                      href="https://adminkit.io/"
-                      target="_blank"
-                      >Support</a
-                    >
-                  </li>
-                  <li class="list-inline-item">
-                    <a
-                      class="text-body-secondary"
-                      href="https://adminkit.io/"
-                      target="_blank"
-                      >Help Center</a
-                    >
-                  </li>
-                  <li class="list-inline-item">
-                    <a
-                      class="text-body-secondary"
-                      href="https://adminkit.io/"
-                      target="_blank"
-                      >Privacy</a
-                    >
-                  </li>
-                  <li class="list-inline-item">
-                    <a
-                      class="text-body-secondary"
-                      href="https://adminkit.io/"
-                      target="_blank"
-                      >Terms</a
-                    >
-                  </li>
-                </ul>
-              </div>
+              
             </div>
           </div>
         </footer>

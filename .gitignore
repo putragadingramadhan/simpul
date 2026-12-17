@@ -1,8 +1,3 @@
-# Konfigurasi database
-config.php
-
-# Semua file route
-**/route.php
 
 # File database
 *.sql

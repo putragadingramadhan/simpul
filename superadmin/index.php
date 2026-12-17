@@ -2,7 +2,7 @@
 // tangkap login
 session_start();
 if (!isset($_SESSION['superadmin'])) {
-  header("location: ../");
+  header("location: ../pages-404.php");
   exit;
 }
   require_once "../config.php";
@@ -43,6 +43,8 @@ $roleTampil = htmlspecialchars(ucfirst($profilAkun['role']));
 $nimTampil  = htmlspecialchars($profilAkun['nim']);
 $inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'], 0, 1)));
 
+// buat pindah"
+$halamanAktif = $_GET['page'] ?? 'beranda';
 ?>
 <!doctype html>
 <html lang="en">
@@ -93,12 +95,12 @@ $inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'],
     <div class="wrapper">
       <nav
         id="sidebar"
-        class="sidebar js-sidebar offcanvas-lg offcanvas-start"
+        class="sidebar js-sidebar offcanvas-lg offcanvas-start "
         tabindex="-1"
         aria-label="Sidebar"
         style="background-color : #1e1b4b;"
       >
-        <div class="sidebar-content js-simplebar"
+        <div class="sidebar-content js-simplebar "
         style="background-color : #1e1b4b;">
           <a class="sidebar-brand" >
             <img src="../assets/img/icon-simpul/simpul-icon-white.png" alt="simpul-icon" height="38">
@@ -127,8 +129,8 @@ $inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'],
               </li>
             <li class="sidebar-header">Utama</li>
 
-            <li class="sidebar-item active" style="background-color : #1e1b4b !important;">
-              <a class="sidebar-link" href="./?page=dashbord" style="background-color : #1e1b4b !important; color: #ffffff !important;">
+            <li class="sidebar-item <?= ($halamanAktif == 'beranda')?'active' : ''?> ">
+              <a class="sidebar-link" href="./?page=beranda" style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="house" style="color: #ffffff;"></i>
                 <span class="align-middle">Dashboard</span>
               </a>
@@ -136,21 +138,21 @@ $inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'],
 
             <li class="sidebar-header">Manajemen dan Riwayat</li>
 
-            <li class="sidebar-item" style="background-color : #1e1b4b !important;">
+            <li class="sidebar-item <?= ($halamanAktif == 'inventaris')?'active' : ''?> ">
               <a class="sidebar-link" href="./?page=inventaris"style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="list" style="color: #ffffff;"></i>
                 <span class="align-middle">Inventaris</span>
               </a>
             </li>
 
-            <li class="sidebar-item" style="background-color : #1e1b4b;">
+            <li class="sidebar-item <?= ($halamanAktif == 'kunci')?'active' : ''?> " >
               <a class="sidebar-link" href="./?page=kunci"style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="credit-card" style="color: #ffffff;"></i>
                 <span class="align-middle">Kunci Sekre</span>
               </a>
             </li>
 
-            <li class="sidebar-item" style="background-color : #1e1b4b;">
+            <li class="sidebar-item <?= ($halamanAktif == 'piket')?'active' : ''?> " >
               <a class="sidebar-link" href="./?page=piket"style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="calendar"style="color: #ffffff;"></i>
                 <span class="align-middle">Jadwal Piket</span>
@@ -159,8 +161,8 @@ $inisial    = htmlspecialchars(strtoupper(mb_substr($profilAkun['nama_anggota'],
 
             <li class="sidebar-header">Akun</li>
 
-            <li class="sidebar-item" style="background-color : #1e1b4b;">
-              <a class="sidebar-link" href="pages-sign-in.html"style="background-color : #1e1b4b !important; color: #ffffff !important;">
+            <li class="sidebar-item <?= ($halamanAktif == 'ganti_sandi')?'active' : ''?>" >
+              <a class="sidebar-link" href="./?page=ganti_sandi"style="background-color : #1e1b4b !important; color: #ffffff !important;">
                 <i class="align-middle" data-lucide="settings"style="color: #ffffff;"></i>
                 <span class="align-middle">Ganti sandi</span>
               </a>

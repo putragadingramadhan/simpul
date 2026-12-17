@@ -74,7 +74,7 @@ if ($email != '') {
 
     <!-- sapaan user -->
     <h1 class="h3 mb-1"><strong>Dashboard</strong> Anggota HMPS</h1>
-    <p class="text-muted mb-4">Selamat datang, <?= $nama ?>, Dept <?= $departemen ?></p>
+    <p class="text-muted mb-4">Selamat datang, <strong> <?= $nama ?></strong>, Dept <?= $departemen ?></p>
     <!-- end sapaan user -->
 
     <!-- ringkasan -->

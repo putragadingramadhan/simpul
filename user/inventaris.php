@@ -33,8 +33,7 @@ $tcari = $_POST['tcari'] ?? '';
                   >
                 </div>
                 <div class="col-auto">
-                  <button type="submit" name="ccari" class="btn btn-primary d-inline-flex align-items-center" title="Cari">
-                    <i class="align-middle" data-lucide="search"></i>
+                  <button type="submit" name="ccari" class="btn btn-primary">Cari
                   </button>
                 </div>
               </div>

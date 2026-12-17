@@ -1,6 +1,6 @@
 <?php
 session_start();
-// error_reporting(0);
+error_reporting(0);
 $_SESSION=[];
 if($_POST['clogin']){
 
@@ -20,10 +20,11 @@ if($_POST['clogin']){
     $role=$d['role'];
 
     $_SESSION[$role]=true;
-	$_SESSION['email']=$temail; // tambhkn agar user/index bisa nangkep
-    echo "<script>alert('Berhasil login sebagai $temail ($role)');</script>";
-
-    header("location: ./$role");
+	$_SESSION['email']=$temail; //agar user/index bisa nangkep
+    echo "<script>alert('Berhasil login sebagai $role');
+	window.location.href = '".$role."/'; 
+	</script>"; // suambungkan ke role pake header bawaan js
+    // header("location: ./$role");
   }else{
     echo "<script>alert('Username atau Password salah!');</script>";
   }
@@ -70,7 +71,7 @@ if($_POST['clogin']){
 	<!-- Color mode before the first paint (src/js/head.js). Vite leaves vite-ignore tags as they are; vite.config.js builds the file. -->
 	<script src="/assets/js/head.js"></script>
 
-	<script type="module" crossorigin src="./js/app.js"></script>
+	<script type="module" crossorigin src="./assets/js/app.js"></script>
 	<link rel="stylesheet" crossorigin href="./assets/css/app.css">
   <link rel="preload" href="./assets/fonts/inter-latin-400-normal-C38fXH4l.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/inter-latin-600-normal-LgqL8muc.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,7 +79,7 @@ if($_POST['clogin']){
 
 <body>
   <header>
-	<nav class="navbar navbar-expand-sm bg-light navbar-light py-1 fixed-top">
+	<nav class="navbar navbar-expand-sm bg-light navbar-light py-1">
 		<div class="container-fluid">
 			<a class="d-flex align-items-center gap-2 text-decoration-none text-dark" href="index.php">
 				<img src="./assets/img/icon-simpul/simpul_icon.png" alt="logo-simpul" height="24">
@@ -131,9 +132,9 @@ if($_POST['clogin']){
 								</div>
 							</div>
 						</div>
-						<p class="text-center mb-3">
+						<!-- <p class="text-center mb-3">
 							Already have account? <a href="pages-sign-in.html">Log In</a>
-						</p>
+						</p> -->
 					</div>
 				</div>
 			</div>
