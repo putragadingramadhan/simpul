@@ -27,7 +27,7 @@ Oleh karena itu saya memilike ide membuat web berbasis PHP untuk mengelola opera
 
 ## Cara menjalankan WEB SIMPUL
 
-1. akses domain "manajemensekrehmpsinf.web.id"
+1. akses domain manajemensekrehmpsinf.web.id
 2. Login dengan akun mahasiswa (nim@mhs.uinsaizu.ac.id)\
    misal :\
    254110601125@mhs.uinsaizu.ac.id (user)\
@@ -43,9 +43,9 @@ Oleh karena itu saya memilike ide membuat web berbasis PHP untuk mengelola opera
 
 1. Nama database = simpul
 2. Daftar tabel/
-   _Departemen_ = id_dept (int 11) PK, nama_dept(VARCHAR 100)\
-   _anggota_ = nim (VARCHAR 25) PK, nama_anggota(VARCHAR 200), jabatan (enum) id_dept (FK)\
-   _ser_ = id_user (int 11)PK, nim (VARCHAR 25) FK, id_dept(int 11) FK, alamat_email(VARCHAR 120), pass (VARCHAR 255), role(enum)\
-   _inventaris_ = id_barang (int 11), id_dept(int 11), nama_barang (VARCHAR 150), jumlah(int 11), satuan VARCHAR(30), kondisi (enum), keterangan (text)\
-   *kunci* = id_riwayat (int 11) PK, nim (VARCHAR 25) FK, waktu_ambil(datetime), waktu_kembali(datetime), status(enum)
-   *adwal_piket* = id_jadwal (int 11) PK, id_dept(int 11) FK, nim(VARCHAR 25) FK, tanggal_piket (date), keterangan (text), kometar_admin(text)
+   _Departemen_ = id*dept (int 11) PK, nama_dept(VARCHAR 100)\
+   *anggota* = nim (VARCHAR 25) PK, nama_anggota(VARCHAR 200), jabatan (enum) id_dept (FK)\
+   *user* = id_user (int 11)PK, nim (VARCHAR 25) FK, id_dept(int 11) FK, alamat_email(VARCHAR 120), pass (VARCHAR 255), role(enum)\
+   *inventaris* = id_barang (int 11), id_dept(int 11), nama_barang (VARCHAR 150), jumlah(int 11), satuan VARCHAR(30), kondisi (enum), keterangan (text)\
+   \_kunci* = id*riwayat (int 11) PK, nim (VARCHAR 25) FK, waktu_ambil(datetime), waktu_kembali(datetime), status(enum)
+   \_adwal_piket* = id_jadwal (int 11) PK, id_dept(int 11) FK, nim(VARCHAR 25) FK, tanggal_piket (date), keterangan (text), kometar_admin(text)
